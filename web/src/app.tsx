@@ -506,7 +506,6 @@ function ChatsTab({ app, language, screen, top }: TabProps) {
   const tr = (key: Key) => t(language, key);
   // The chat swiped open to show its Delete button.
   const revealed = useSignal<string | null>(null);
-  const link = screen.links[screen.links.length - 1];
   // Selected chats still in the list (deleted ones drop out); none: not selecting.
   const selected = screen.conversations.filter((c) => selection.value.includes(c.id));
   const selecting = selected.length > 0;
@@ -566,14 +565,9 @@ function ChatsTab({ app, language, screen, top }: TabProps) {
       )}
       {screen.conversations.length === 0 ? (
         <div class="empty">
+          <Logo />
           <p class="muted">{tr('noConversations')}</p>
-          {link ? (
-            <LinkCard app={app} language={language} link={link} busy={screen.busy || screen.offline} />
-          ) : (
-            <Button kind="secondary" onClick={() => app.showTab('links')}>
-              {tr('tabLinks')}
-            </Button>
-          )}
+          <Button onClick={() => app.showTab('links')}>{tr('tabLinks')}</Button>
         </div>
       ) : (
         <ul class="chats">
