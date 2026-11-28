@@ -277,6 +277,11 @@ async function person(
   return Object.assign(app, { db, reopen, broadcasts });
 }
 
+/** Waits out the second: what's sent next is dated after what was sent before (messages are dated in whole seconds, and only the newest envelope says where to write). */
+function nextSecond(): Promise<void> {
+  return new Promise((r) => setTimeout(r, 1100));
+}
+
 function screenOf<K extends Screen['kind']>(screen: Screen, kind: K): Extract<Screen, { kind: K }> {
   if (screen.kind !== kind) throw new Error(`expected ${kind}, got ${screen.kind}`);
   return screen as Extract<Screen, { kind: K }>;
@@ -847,6 +852,7 @@ describe('conversations in the app', () => {
     await owner.showTab('chats');
     await owner.sync();
     await owner.openConversation(screenOf(owner.screen.value, 'home').conversations[0]!.id);
+    await nextSecond();
     await owner.sendMessage('hi back');
     await sender.sync();
 
@@ -867,6 +873,98 @@ describe('conversations in the app', () => {
     // The sender, already answered, opens the new link: the same conversation.
     const conv = (await listConversations(sender.db))[0]!.id;
     expect(screenOf((await sender.reopen(newPayload)).screen.value, 'link')).toMatchObject({ status: 'existing', chat: conv });
+  });
+
+  // A link's owner who only read a chat gave its writer no mailbox of their
+  // own: the writer still writes to the link's, which a new link takes away.
+  const readOnly = async () => {
+    const b = await backend();
+    const owner = await person(b);
+    await owner.createLink();
+    const oldPayload = new URL(screenOf(owner.screen.value, 'home').links[0]!.url).searchParams.get('startapp')!;
+    const sender = await person(b, oldPayload);
+    await sender.writeToLink('hello');
+    const conv = screenOf(sender.screen.value, 'conversation').id;
+    await owner.showTab('chats');
+    await owner.sync();
+    const first = screenOf(owner.screen.value, 'home').conversations[0]!;
+    await owner.openConversation(first.id);
+    for (let i = 0; i < 100 && b.sends.length < 2; i++) await new Promise((r) => setTimeout(r, 50));
+    await sender.sync();
+    expect(screenOf(sender.screen.value, 'conversation').messages.map((m) => m.status)).toEqual(['seen']);
+    return { b, owner, sender, conv, label: first.label };
+  };
+  const answered = async () => {
+    const all = await readOnly();
+    await nextSecond();
+    await all.owner.sendMessage('hi back');
+    await all.sender.sync();
+    return all;
+  };
+  const swapLink = async (owner: Awaited<ReturnType<typeof person>>) => {
+    await owner.home();
+    await owner.showTab('links');
+    await owner.replaceLink();
+    return new URL(screenOf(owner.screen.value, 'home').links[0]!.url).searchParams.get('startapp')!;
+  };
+
+  it('a chat the owner only read starts again through their new link, under the same name for them', async () => {
+    const { owner, sender, conv, label } = await readOnly();
+    const newPayload = await swapLink(owner);
+    // Not the old chat, which can only write to the old link's mailbox: a box to write in.
+    const launched = await sender.reopen(newPayload);
+    expect(screenOf(launched.screen.value, 'link')).toMatchObject({ status: 'verified', canWrite: true });
+    await launched.writeToLink('still me');
+    const again = screenOf(launched.screen.value, 'conversation').id;
+    expect(again).not.toBe(conv);
+    // It arrives, and the owner knows the writer by the same name.
+    await owner.showTab('chats');
+    await owner.sync();
+    const fresh = screenOf(owner.screen.value, 'home').conversations.filter((c) => c.last?.text === 'still me');
+    expect(fresh.map((c) => c.label)).toEqual([label]);
+    // Opened once more, the new link offers the chat that goes through it.
+    expect(screenOf((await sender.reopen(newPayload)).screen.value, 'link')).toMatchObject({ status: 'existing', chat: again });
+  });
+
+  it('the same after the writer deleted that chat for both sides', async () => {
+    const { owner, sender, conv } = await readOnly();
+    await sender.deleteConversation(conv, false, true);
+    await owner.sync();
+    const newPayload = await swapLink(owner);
+    const launched = await sender.reopen(newPayload);
+    expect(screenOf(launched.screen.value, 'link')).toMatchObject({ status: 'verified', canWrite: true });
+    await launched.writeToLink('hello again');
+    await owner.showTab('chats');
+    await owner.sync();
+    expect(screenOf(owner.screen.value, 'home').conversations[0]).toMatchObject({ last: { text: 'hello again' } });
+  });
+
+  it('a chat the owner answered, deleted for both sides, is offered again through their new link, and reaches them', async () => {
+    const { owner, sender, conv } = await answered();
+    await sender.deleteConversation(conv, false, true);
+    await owner.sync();
+    const newPayload = await swapLink(owner);
+    const launched = await sender.reopen(newPayload);
+    expect(screenOf(launched.screen.value, 'link')).toMatchObject({ status: 'existing', chat: conv });
+    await launched.openConversation(existingChat(launched.screen.value));
+    await launched.sendMessage('back again');
+    await owner.showTab('chats');
+    await owner.sync();
+    expect(screenOf(owner.screen.value, 'home').conversations[0]).toMatchObject({ last: { text: 'back again' } });
+  });
+
+  it("chats from before the link's mailbox was kept with them: offered only if the owner wrote in them", async () => {
+    // Read only: not offered.
+    const read = await readOnly();
+    const { intro: _a, ...readBefore } = (await getConversation(read.sender.db, read.conv))!;
+    await putConversation(read.sender.db, readBefore);
+    expect(screenOf((await read.sender.reopen(await swapLink(read.owner))).screen.value, 'link')).toMatchObject({ status: 'verified', canWrite: true });
+
+    // Answered: offered.
+    const { owner, sender, conv } = await answered();
+    const { intro: _b, ...answeredBefore } = (await getConversation(sender.db, conv))!;
+    await putConversation(sender.db, answeredBefore);
+    expect(screenOf((await sender.reopen(await swapLink(owner))).screen.value, 'link')).toMatchObject({ status: 'existing', chat: conv });
   });
 
   it("updates the writer's open chat when the other side reads it", async () => {
