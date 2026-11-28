@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.15.0](https://github.com/incognitochat/incognitochat/compare/v2.14.0...v2.15.0) (2026-11-28)
+
+
+### Features
+
+* **web:** a short tip under the link instead of the long intro ([#273](https://github.com/incognitochat/incognitochat/issues/273)) ([6c0f6ad](https://github.com/incognitochat/incognitochat/commit/6c0f6adf337cf4d7a348ee56fcac8ab2208d77c3))
+* **web:** an empty Chats list shows the logo, one line and a button to My link ([#277](https://github.com/incognitochat/incognitochat/issues/277)) ([174f865](https://github.com/incognitochat/incognitochat/commit/174f8652a0f0a80a93fbfd00e078bd39aa7a9a73))
+* **web:** the logo on the loading screen and as the page's icon ([#274](https://github.com/incognitochat/incognitochat/issues/274)) ([e42b9f9](https://github.com/incognitochat/incognitochat/commit/e42b9f9eeaaf0342780e7b60625f9ee9e84f3fe2))
+* **web:** the logo on the welcome screen, with the button at the bottom ([#276](https://github.com/incognitochat/incognitochat/issues/276)) ([3c5a00a](https://github.com/incognitochat/incognitochat/commit/3c5a00aaa563ea36e0b6e02dcc41564918dfa1dc))
+
 ## [2.14.0](https://github.com/incognitochat/incognitochat/compare/v2.13.0...v2.14.0) (2026-11-27)
 
 
