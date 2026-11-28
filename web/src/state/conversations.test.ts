@@ -277,11 +277,6 @@ async function person(
   return Object.assign(app, { db, reopen, broadcasts });
 }
 
-/** Waits out the second: what's sent next is dated after what was sent before (messages are dated in whole seconds, and only the newest envelope says where to write). */
-function nextSecond(): Promise<void> {
-  return new Promise((r) => setTimeout(r, 1100));
-}
-
 function screenOf<K extends Screen['kind']>(screen: Screen, kind: K): Extract<Screen, { kind: K }> {
   if (screen.kind !== kind) throw new Error(`expected ${kind}, got ${screen.kind}`);
   return screen as Extract<Screen, { kind: K }>;
@@ -852,7 +847,9 @@ describe('conversations in the app', () => {
     await owner.showTab('chats');
     await owner.sync();
     await owner.openConversation(screenOf(owner.screen.value, 'home').conversations[0]!.id);
-    await nextSecond();
+    // Their "seen" goes out first: sent after the reply was dated, it would
+    // be the newer envelope, and it names no mailbox of theirs to move to.
+    for (let i = 0; i < 100 && b.sends.length < 2; i++) await new Promise((r) => setTimeout(r, 50));
     await owner.sendMessage('hi back');
     await sender.sync();
 
@@ -892,11 +889,10 @@ describe('conversations in the app', () => {
     for (let i = 0; i < 100 && b.sends.length < 2; i++) await new Promise((r) => setTimeout(r, 50));
     await sender.sync();
     expect(screenOf(sender.screen.value, 'conversation').messages.map((m) => m.status)).toEqual(['seen']);
-    return { b, owner, sender, conv, label: first.label };
+    return { b, owner, sender, conv, label: first.label, oldPayload };
   };
   const answered = async () => {
     const all = await readOnly();
-    await nextSecond();
     await all.owner.sendMessage('hi back');
     await all.sender.sync();
     return all;
@@ -924,6 +920,14 @@ describe('conversations in the app', () => {
     expect(fresh.map((c) => c.label)).toEqual([label]);
     // Opened once more, the new link offers the chat that goes through it.
     expect(screenOf((await sender.reopen(newPayload)).screen.value, 'link')).toMatchObject({ status: 'existing', chat: again });
+  });
+
+  it('the old link, opened again, says it is gone, not that there is a chat', async () => {
+    const { owner, sender, oldPayload } = await readOnly();
+    // While the link lasts, the chat that writes to it is offered.
+    expect(screenOf((await sender.reopen(oldPayload)).screen.value, 'link').status).toBe('existing');
+    await swapLink(owner);
+    expect(screenOf((await sender.reopen(oldPayload)).screen.value, 'link').status).toBe('not-found');
   });
 
   it('the same after the writer deleted that chat for both sides', async () => {

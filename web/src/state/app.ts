@@ -3095,10 +3095,14 @@ export function createApp(deps: Deps) {
     // Not opened by itself: opening sends "seen", so the link's owner could
     // send someone their link and watch whether their messages turn seen.
     let existing: ConversationRecord | undefined;
+    // Whether it still writes to this very link's mailbox: gone with the link.
+    let needsLink = false;
     for (const c of await listConversations(deps.db)) {
       if (c.role !== 'sender' || c.status === 'blocked' || c.link.fingerprint !== ref.fingerprint) continue;
-      if (c.link.id === ref.id || (await movedOffLink(deps.db, c))) {
+      const moved = await movedOffLink(deps.db, c);
+      if (c.link.id === ref.id || moved) {
         existing = c;
+        needsLink = !moved;
         break;
       }
     }
@@ -3119,8 +3123,10 @@ export function createApp(deps: Deps) {
       return;
     }
     // The chat goes on without the link (replaced, or out of reach just
-    // now), but keys that don't match it are worth a warning.
-    if (existing && status !== 'mismatch') {
+    // now), but keys that don't match it are worth a warning. One that
+    // still writes to the link's mailbox doesn't go on once the link is
+    // gone: that is said instead (not found), not a chat that reaches nobody.
+    if (existing && status !== 'mismatch' && !(needsLink && status === 'not-found')) {
       screen.value = { kind: 'link', status: 'existing', canWrite: false, busy: false, error: null, chat: existing.id };
       return;
     }

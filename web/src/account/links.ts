@@ -256,8 +256,9 @@ export function createLink(db: Database, session: Session, api: Api, now: () => 
  * Replaces this account's link with a new one (or creates one if there is
  * none): the old link stops working at once. Conversations its owner has
  * answered carry on, since they no longer go through the link; one they only
- * read still writes to the old link's mailbox, and starts again through the
- * new link (movedOffLink). A link change whose answer was lost
+ * read still writes to the old link's mailbox, which is gone: what they
+ * write there reaches nobody, and opening the new link offers a new
+ * conversation in its place (movedOffLink). A link change whose answer was lost
  * is settled first: if the server made it, its link is the replacement.
  */
 export function replaceLink(db: Database, session: Session, api: Api, now: () => number = () => Math.floor(Date.now() / 1000)): Promise<LinkRecord> {
