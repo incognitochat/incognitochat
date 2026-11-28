@@ -1,9 +1,10 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-  <img src="docs/logo.svg" width="80" alt="Incognito Chat logo">
-</picture>
-
-# Incognito Chat
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo.svg" width="56" align="absmiddle" alt="">
+  </picture>
+  &nbsp;Incognito Chat
+</h1>
 
 Anonymous messaging through personal links, end-to-end encrypted, inside
 Telegram.
@@ -125,4 +126,3 @@ users the source of that version, the server included. The app's "Source
 code" link (in Settings) opens the repository and commit that its hosting workflow wrote
 into `manifest.json`, so a copy built from your own fork links to your
 fork's code.
-
