@@ -123,7 +123,10 @@ function Screen({ app, language, setting }: { app: AppState; language: Language;
       return <Page title={tr('appName')} body={tr('openInTelegram')} />;
     case 'welcome':
       return (
-        <Page title={tr('welcomeTitle')} body={tr('welcomeBody')}>
+        <main class="page welcome">
+          <Logo />
+          <h1>{tr('welcomeTitle')}</h1>
+          <p>{tr('welcomeBody')}</p>
           {screen.deleted && (
             <p class="notice" role="status">
               {tr('accountDeleted')}
@@ -136,7 +139,7 @@ function Screen({ app, language, setting }: { app: AppState; language: Language;
           )}
           {screen.mismatch && <p class="notice">{tr('setupMismatch')}</p>}
           <Button onClick={app.setUp}>{tr('setUp')}</Button>
-        </Page>
+        </main>
       );
     case 'reopening':
       return (
