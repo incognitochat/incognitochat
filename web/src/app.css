@@ -142,6 +142,13 @@ body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, 
 .link-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 .link-card .button.secondary { color: var(--app-link); }
 .empty { display: flex; flex-direction: column; gap: 0.75rem; }
+/* The first screen for a new person: the mark and the title in the middle, the button at the bottom edge. */
+.page.welcome { min-block-size: 100vh; min-block-size: 100dvh; padding-block: 3.5rem calc(1.5rem + max(var(--app-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))); align-items: center; text-align: center; gap: 0.625rem; }
+.page.welcome .logo { inline-size: 6rem; margin-block: auto 1rem; }
+.page.welcome h1 { font-size: 1.75rem; letter-spacing: -0.015em; }
+.page.welcome > p { color: var(--app-muted); max-inline-size: 22rem; }
+.page.welcome > .notice { align-self: stretch; text-align: start; color: inherit; max-inline-size: none; }
+.page.welcome > .button { align-self: stretch; margin-block-start: auto; }
 /* On the grey of a grouped page, boxes take the groups' colour. */
 :is(.home.grouped, .grouped-page) :is(.notice, .card) { background: var(--app-section, var(--app-bg)); }
 :is(.home.grouped, .grouped-page) .card input { background: var(--app-surface); }
