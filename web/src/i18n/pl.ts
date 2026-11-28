@@ -21,8 +21,7 @@ export const pl = {
   offline: 'Nie można teraz połączyć się z serwerem.',
 
   homeTitle: 'Twój link',
-  homeIntro:
-    'Udostępnij swój link, aby inni mogli pisać do ciebie anonimowo. W każdej chwili możesz go wymienić na nowy: stary przestanie działać, twoje czaty będą trwać dalej, a osoby zablokowane przez ciebie pozostaną zablokowane.',
+  homeIntro: 'Udostępnij swój link, aby inni mogli pisać do ciebie anonimowo.',
   newLink: 'Nowy link',
   createLink: 'Utwórz mój link',
   newLinkConfirm: 'Wymienić link na nowy? Obecny link od razu przestanie działać. Twoje czaty będą trwać dalej, a osoby zablokowane przez ciebie pozostaną zablokowane.',

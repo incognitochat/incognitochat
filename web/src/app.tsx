@@ -609,7 +609,7 @@ function LinkTab({ app, language, screen, top }: TabProps) {
         </>
       ) : (
         <>
-          <p class="group group-pad">{tr('homeIntro')}</p>
+          <p class="muted">{tr('homeIntro')}</p>
           {!canCreate && <p class="muted">{tr('noLinks')}</p>}
         </>
       )}
@@ -4183,10 +4183,10 @@ function LinkCard({ app, language, link, busy, intro }: { app: AppState; languag
   };
   return (
     <div class="group link-card">
-      {intro && <p>{tr('homeIntro')}</p>}
       <label class="field">
         <span class="muted">{tr('homeTitle')}</span>
         <input class="link-url" type="text" dir="ltr" readonly value={link.url} ref={input} onFocus={(e) => e.currentTarget.select()} />
+        {intro && <span class="muted">{tr('homeIntro')}</span>}
       </label>
       <div class="link-actions">
         <Button disabled={busy} onClick={() => app.share(link.url)}>

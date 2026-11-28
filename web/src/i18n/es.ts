@@ -21,8 +21,7 @@ export const es = {
   offline: 'No se puede conectar con el servidor en este momento.',
 
   homeTitle: 'Tu enlace',
-  homeIntro:
-    'Comparte tu enlace para que la gente pueda escribirte de forma anónima. Puedes cambiarlo por uno nuevo cuando quieras: el anterior deja de funcionar, tus conversaciones continúan y las personas que bloqueaste siguen bloqueadas.',
+  homeIntro: 'Comparte tu enlace para que la gente pueda escribirte de forma anónima.',
   newLink: 'Nuevo enlace',
   createLink: 'Crear mi enlace',
   newLinkConfirm: '¿Cambiar tu enlace por uno nuevo? El enlace actual deja de funcionar de inmediato. Tus conversaciones continúan y las personas que bloqueaste siguen bloqueadas.',

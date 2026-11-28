@@ -21,8 +21,7 @@ export const fr = {
   offline: 'Impossible de joindre le serveur pour le moment.',
 
   homeTitle: 'Votre lien',
-  homeIntro:
-    "Partagez votre lien pour qu'on puisse vous écrire anonymement. Vous pouvez le remplacer par un nouveau à tout moment : l'ancien cesse de fonctionner, vos échanges continuent et les personnes que vous avez bloquées restent bloquées.",
+  homeIntro: "Partagez votre lien pour qu'on puisse vous écrire anonymement.",
   newLink: 'Nouveau lien',
   createLink: 'Créer mon lien',
   newLinkConfirm: 'Remplacer votre lien par un nouveau ? Le lien actuel cesse aussitôt de fonctionner. Vos échanges continuent et les personnes que vous avez bloquées restent bloquées.',

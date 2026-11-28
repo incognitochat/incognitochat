@@ -21,8 +21,7 @@ export const de = {
   offline: 'Der Server ist gerade nicht erreichbar.',
 
   homeTitle: 'Dein Link',
-  homeIntro:
-    'Teile deinen Link, damit Leute dir anonym schreiben können. Du kannst ihn jederzeit gegen einen neuen tauschen: Der alte funktioniert dann nicht mehr, deine Chats laufen weiter, und Leute, die du blockiert hast, bleiben blockiert.',
+  homeIntro: 'Teile deinen Link, damit Leute dir anonym schreiben können.',
   newLink: 'Neuer Link',
   createLink: 'Meinen Link erstellen',
   newLinkConfirm: 'Deinen Link gegen einen neuen tauschen? Der aktuelle Link funktioniert sofort nicht mehr. Deine Chats laufen weiter, und Leute, die du blockiert hast, bleiben blockiert.',
