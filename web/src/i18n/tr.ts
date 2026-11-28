@@ -21,8 +21,7 @@ export const tr = {
   offline: 'Şu anda sunucuya ulaşılamıyor.',
 
   homeTitle: 'Bağlantınız',
-  homeIntro:
-    'İnsanların size anonim olarak mesaj gönderebilmesi için bağlantınızı paylaşın. Bağlantınızı istediğiniz zaman yenisiyle değiştirebilirsiniz: eskisi artık çalışmaz, sohbetleriniz devam eder ve engellediğiniz kişiler engelli kalır.',
+  homeIntro: 'İnsanların size anonim olarak mesaj gönderebilmesi için bağlantınızı paylaşın.',
   newLink: 'Yeni bağlantı',
   createLink: 'Bağlantımı oluştur',
   newLinkConfirm: 'Bağlantınızı yenisiyle değiştirmek istiyor musunuz? Şu anki bağlantı hemen çalışmayı bırakır. Sohbetleriniz devam eder ve engellediğiniz kişiler engelli kalır.',

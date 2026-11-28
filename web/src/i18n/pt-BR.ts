@@ -21,8 +21,7 @@ export const ptBR = {
   offline: 'Não é possível acessar o servidor agora.',
 
   homeTitle: 'Seu link',
-  homeIntro:
-    'Compartilhe seu link para que as pessoas possam escrever para você anonimamente. Você pode trocá-lo por um novo a qualquer momento: o antigo para de funcionar, seus chats continuam e as pessoas que você bloqueou continuam bloqueadas.',
+  homeIntro: 'Compartilhe seu link para que as pessoas possam escrever para você anonimamente.',
   newLink: 'Novo link',
   createLink: 'Criar meu link',
   newLinkConfirm: 'Trocar seu link por um novo? O link atual para de funcionar na hora. Seus chats continuam, e as pessoas que você bloqueou continuam bloqueadas.',

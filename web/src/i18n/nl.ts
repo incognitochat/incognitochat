@@ -21,8 +21,7 @@ export const nl = {
   offline: 'De server is nu niet bereikbaar.',
 
   homeTitle: 'Jouw link',
-  homeIntro:
-    'Deel je link, zodat mensen je anoniem berichten kunnen sturen. Je kunt hem altijd vervangen door een nieuwe: de oude werkt dan niet meer, je chats gaan door en mensen die je hebt geblokkeerd, blijven geblokkeerd.',
+  homeIntro: 'Deel je link, zodat mensen je anoniem berichten kunnen sturen.',
   newLink: 'Nieuwe link',
   createLink: 'Mijn link maken',
   newLinkConfirm: 'Je link vervangen door een nieuwe? De huidige link werkt meteen niet meer. Je chats gaan door en mensen die je hebt geblokkeerd, blijven geblokkeerd.',

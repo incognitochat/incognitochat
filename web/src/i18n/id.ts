@@ -21,8 +21,7 @@ export const id = {
   offline: 'Saat ini tidak bisa terhubung ke server.',
 
   homeTitle: 'Tautan Anda',
-  homeIntro:
-    'Bagikan tautan Anda agar orang bisa mengirim pesan kepada Anda secara anonim. Anda bisa menggantinya dengan yang baru kapan saja: tautan lama berhenti berfungsi, obrolan Anda tetap berlanjut, dan orang yang Anda blokir tetap diblokir.',
+  homeIntro: 'Bagikan tautan Anda agar orang bisa mengirim pesan kepada Anda secara anonim.',
   newLink: 'Tautan baru',
   createLink: 'Buat tautan saya',
   newLinkConfirm: 'Ganti tautan Anda dengan yang baru? Tautan saat ini langsung berhenti berfungsi. Obrolan Anda tetap berlanjut, dan orang yang Anda blokir tetap diblokir.',

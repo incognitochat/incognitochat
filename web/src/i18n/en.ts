@@ -20,8 +20,7 @@ export const en = {
   offline: "Can't reach the server right now.",
 
   homeTitle: 'Your link',
-  homeIntro:
-    'Share your link so people can message you anonymously. You can swap it for a new one at any time: the old one stops working, your conversations continue, and people you blocked stay blocked.',
+  homeIntro: 'Share your link so people can message you anonymously.',
   newLink: 'New link',
   createLink: 'Create my link',
   newLinkConfirm: 'Swap your link for a new one? The current link stops working at once. Your conversations continue, and people you blocked stay blocked.',
