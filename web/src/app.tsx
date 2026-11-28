@@ -109,7 +109,14 @@ function Screen({ app, language, setting }: { app: AppState; language: Language;
 
   switch (screen.kind) {
     case 'loading':
-      return <Page title={tr('appName')} body={tr('loading')} busy />;
+      return (
+        <main class="launch" aria-busy="true">
+          <Logo />
+          <h1>{tr('appName')}</h1>
+          <p class="muted">{tr('loading')}</p>
+          <div class="launch-bar" aria-hidden="true" />
+        </main>
+      );
     case 'unconfigured':
       return <Page title={tr('appName')} body={tr('notConfigured')} />;
     case 'outside-telegram':
@@ -4402,6 +4409,15 @@ function DeletingSelected({ app, language, screen }: { app: AppState; language: 
         {tr('stopDeleting')}
       </Button>
     </Page>
+  );
+}
+
+/** The app's mark: an eye mask that is also a message bubble. Decoration only: the text beside it says what the screen is. */
+function Logo({ class: extra }: { class?: string }) {
+  return (
+    <svg class={extra ? `logo ${extra}` : 'logo'} viewBox="56 138 400 236" aria-hidden="true" focusable="false">
+      <path fill="currentColor" fill-rule="evenodd" d="M152 146h208a88 88 0 0 1 0 176h-36l-68-44-68 44H152l-52 44-10.24-69.76A88 88 0 0 1 152 146zM136.39 204.97A41.6 41.6 0 0 0 215.52 230.68zM296.48 230.68A41.6 41.6 0 0 0 375.61 204.97z" />
+    </svg>
   );
 }
 
