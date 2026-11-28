@@ -52,6 +52,7 @@ import {
   getMessage,
   lastShown,
   listConversations,
+  movedOffLink,
   listRecords,
   mediaUsage,
   PAGE,
@@ -3087,17 +3088,20 @@ export function createApp(deps: Deps) {
     const own = (await listLinks(deps.db)).some((l) => l.id === ref.id || l.fingerprint === ref.fingerprint);
     // Already writing to this person: offer that conversation. A new one
     // would gain nothing, since the owner sees the same sender tag and label.
-    // Through a replaced link, only once they've answered: before that, it
-    // still writes to the old link's mailbox, which is gone.
+    // Through a replaced link, only once they've answered from a mailbox of
+    // their own (movedOffLink; "seen" alone gives none): before that, it
+    // still writes to the old link's mailbox, which is gone, so a new one
+    // starts through this link.
     // Not opened by itself: opening sends "seen", so the link's owner could
     // send someone their link and watch whether their messages turn seen.
-    const existing = (await listConversations(deps.db)).find(
-      (c) =>
-        c.role === 'sender' &&
-        c.status !== 'blocked' &&
-        c.link.fingerprint === ref.fingerprint &&
-        (c.link.id === ref.id || c.lastReceived !== null),
-    );
+    let existing: ConversationRecord | undefined;
+    for (const c of await listConversations(deps.db)) {
+      if (c.role !== 'sender' || c.status === 'blocked' || c.link.fingerprint !== ref.fingerprint) continue;
+      if (c.link.id === ref.id || (await movedOffLink(deps.db, c))) {
+        existing = c;
+        break;
+      }
+    }
     // Checked the same way whatever the link turns out to be, so the server
     // can't tell our own link, or one we already write to, from a new one.
     let status: Exclude<LinkStatus, 'existing'> = 'verified';
