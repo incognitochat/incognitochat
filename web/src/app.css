@@ -142,8 +142,6 @@ body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, 
 .link-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 .link-card .button.secondary { color: var(--app-link); }
 .empty { display: flex; flex-direction: column; gap: 0.75rem; }
-.empty-logo { align-self: center; inline-size: 4rem; margin-block: 1.5rem 0.25rem; color: var(--app-muted); opacity: 0.5; }
-.empty > .muted { text-align: center; }
 /* On the grey of a grouped page, boxes take the groups' colour. */
 :is(.home.grouped, .grouped-page) :is(.notice, .card) { background: var(--app-section, var(--app-bg)); }
 :is(.home.grouped, .grouped-page) .card input { background: var(--app-surface); }

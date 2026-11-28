@@ -563,7 +563,6 @@ function ChatsTab({ app, language, screen, top }: TabProps) {
       )}
       {screen.conversations.length === 0 ? (
         <div class="empty">
-          <Logo class="empty-logo" />
           <p class="muted">{tr('noConversations')}</p>
           {link ? (
             <LinkCard app={app} language={language} link={link} busy={screen.busy || screen.offline} />
