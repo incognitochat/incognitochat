@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img src="docs/logo.svg" width="80" alt="Incognito Chat logo">
+</picture>
+
 # Incognito Chat
 
 Anonymous messaging through personal links, end-to-end encrypted, inside
