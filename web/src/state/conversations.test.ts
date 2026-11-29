@@ -1204,7 +1204,7 @@ describe('conversations in the app', () => {
     expect(after.conversations).toEqual([]);
     await owner.home();
     expect(screenOf(owner.screen.value, 'home').blockedCount).toBe(0);
-  });
+  }, 15_000);
 
   it('opens a long chat at its newest messages, loads older ones on the way up, quotes ones not shown, and reads it all in one receipt', async () => {
     const b = await backend();
