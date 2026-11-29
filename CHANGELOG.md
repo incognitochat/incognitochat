@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.15.1](https://github.com/incognitochat/incognitochat/compare/v2.15.0...v2.15.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **web:** a first reply taken in after a later receipt still moves the writer off the link ([#279](https://github.com/incognitochat/incognitochat/issues/279)) ([95b58ec](https://github.com/incognitochat/incognitochat/commit/95b58ec470010cc9fc251177cc892cad81ebd952))
+* **web:** a new link no longer offers a chat that can only write to the old link ([#278](https://github.com/incognitochat/incognitochat/issues/278)) ([f7b47a9](https://github.com/incognitochat/incognitochat/commit/f7b47a9f1e15218a16fabebbac7761c59af16b6a))
+
 ## [2.15.0](https://github.com/incognitochat/incognitochat/compare/v2.14.0...v2.15.0) (2026-11-28)
 
 
