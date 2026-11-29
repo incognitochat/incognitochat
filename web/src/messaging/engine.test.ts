@@ -35,6 +35,7 @@ import {
   listConversations,
   listMessages,
   listRecords,
+  movedOffLink,
   MAX_EARLY,
   MAX_EARLY_BYTES,
   mediaUsage,
@@ -1287,6 +1288,9 @@ withAndWithoutWebLocks('seen receipts', () => {
     await sender.messaging.sync();
     expect((await listMessages(sender.db, conv)).map((m) => m.status)).toEqual(['seen']);
     expect((await getConversation(sender.db, conv))!.sendTo).toBe(bundle.mailbox);
+    // So the chat still depends on the link: it has heard from them (the receipt), but hasn't moved off it.
+    expect((await getConversation(sender.db, conv))!).toMatchObject({ intro: bundle.mailbox, lastReceived: expect.any(String) });
+    expect(await movedOffLink(sender.db, (await getConversation(sender.db, conv))!)).toBe(false);
 
     // Their next message still arrives, for the key the receipt brought.
     await sender.messaging.send(conv, 'two');
@@ -1301,6 +1305,9 @@ withAndWithoutWebLocks('seen receipts', () => {
     expect(mine).not.toBeNull();
     await sender.messaging.sync();
     expect((await getConversation(sender.db, conv))!.sendTo).toBe(mine);
+    expect(await movedOffLink(sender.db, (await getConversation(sender.db, conv))!)).toBe(true);
+    // The owner's own record of it is never "moved off": that is the writer's question.
+    expect(await movedOffLink(owner.db, (await getConversation(owner.db, local))!)).toBe(false);
     await sender.messaging.send(conv, 'three');
     expect(await owner.messaging.sync()).toBe(1);
     expect((await listMessages(owner.db, local)).map((m) => m.text)).toEqual(['one', 'two', 'hi', 'three']);

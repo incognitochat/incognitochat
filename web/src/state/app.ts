@@ -52,6 +52,7 @@ import {
   getMessage,
   lastShown,
   listConversations,
+  movedOffLink,
   listRecords,
   mediaUsage,
   PAGE,
@@ -3087,17 +3088,24 @@ export function createApp(deps: Deps) {
     const own = (await listLinks(deps.db)).some((l) => l.id === ref.id || l.fingerprint === ref.fingerprint);
     // Already writing to this person: offer that conversation. A new one
     // would gain nothing, since the owner sees the same sender tag and label.
-    // Through a replaced link, only once they've answered: before that, it
-    // still writes to the old link's mailbox, which is gone.
+    // Through a replaced link, only once they've answered from a mailbox of
+    // their own (movedOffLink; "seen" alone gives none): before that, it
+    // still writes to the old link's mailbox, which is gone, so a new one
+    // starts through this link.
     // Not opened by itself: opening sends "seen", so the link's owner could
     // send someone their link and watch whether their messages turn seen.
-    const existing = (await listConversations(deps.db)).find(
-      (c) =>
-        c.role === 'sender' &&
-        c.status !== 'blocked' &&
-        c.link.fingerprint === ref.fingerprint &&
-        (c.link.id === ref.id || c.lastReceived !== null),
-    );
+    let existing: ConversationRecord | undefined;
+    // Whether it still writes to this very link's mailbox: gone with the link.
+    let needsLink = false;
+    for (const c of await listConversations(deps.db)) {
+      if (c.role !== 'sender' || c.status === 'blocked' || c.link.fingerprint !== ref.fingerprint) continue;
+      const moved = await movedOffLink(deps.db, c);
+      if (c.link.id === ref.id || moved) {
+        existing = c;
+        needsLink = !moved;
+        break;
+      }
+    }
     // Checked the same way whatever the link turns out to be, so the server
     // can't tell our own link, or one we already write to, from a new one.
     let status: Exclude<LinkStatus, 'existing'> = 'verified';
@@ -3115,8 +3123,10 @@ export function createApp(deps: Deps) {
       return;
     }
     // The chat goes on without the link (replaced, or out of reach just
-    // now), but keys that don't match it are worth a warning.
-    if (existing && status !== 'mismatch') {
+    // now), but keys that don't match it are worth a warning. One that
+    // still writes to the link's mailbox doesn't go on once the link is
+    // gone: that is said instead (not found), not a chat that reaches nobody.
+    if (existing && status !== 'mismatch' && !(needsLink && status === 'not-found')) {
       screen.value = { kind: 'link', status: 'existing', canWrite: false, busy: false, error: null, chat: existing.id };
       return;
     }

@@ -73,6 +73,12 @@ export interface ConversationRecord {
    * first message arrived. Kept here so it counts without asking the link,
    * which may be revoked or replaced since. Missing in conversations from
    * before it was kept, until upkeep copies it from the link.
+   *
+   * For a sender: the intro mailbox of the link they first wrote to. While
+   * sendTo is still this one, the owner has given no mailbox of their own
+   * (they only read, or haven't answered), and the chat reaches them only
+   * as long as that link lasts (movedOffLink). Missing in conversations
+   * from before it was kept.
    */
   intro?: string;
   /**

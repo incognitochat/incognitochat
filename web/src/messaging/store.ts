@@ -586,6 +586,22 @@ export async function listConversations(db: Database): Promise<ConversationRecor
   return (await db.getAll('conversations')).sort((a, b) => b.lastAt - a.lastAt);
 }
 
+/**
+ * Whether a chat we started through a link now writes to a mailbox of the
+ * owner's own, so that it goes on without the link. "Seen" alone gives
+ * none: until the owner writes, we write to the link's intro mailbox, which
+ * is gone once they replace or delete the link. In a chat from before the
+ * link's mailbox was kept with it (intro), a message of theirs still here
+ * says so: one they answered and that was since emptied counts as not
+ * moved, and starts again through the link.
+ */
+export async function movedOffLink(db: Database, c: ConversationRecord): Promise<boolean> {
+  if (c.role !== 'sender') return false;
+  if (c.intro !== undefined) return c.sendTo !== c.intro;
+  if (c.lastReceived === null) return false;
+  return (await db.getAllFromIndex('messages', 'byConversation', allOf(c.id))).some((m) => !m.out);
+}
+
 /** Whether a conversation has a message with this ID (another conversation's doesn't count). */
 export async function hasMessage(db: Database, conv: string, id: string): Promise<boolean> {
   return (await db.getKey('messages', [conv, id])) !== undefined;

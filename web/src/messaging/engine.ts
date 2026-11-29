@@ -632,6 +632,7 @@ export function createMessaging(deps: MessagingDeps) {
       peerKey: toBase64Url(linkKey),
       myKey: toBase64Url(myKey.publicKey),
       sendTo: bundle.mailbox,
+      intro: bundle.mailbox,
       // Taken from the pool once the message shows.
       myMailbox: null,
       lastAt: now(),
