@@ -13,6 +13,8 @@
 //     their delete of the whole conversation, or ours for both sides) drops
 //     anything of theirs sent by then;
 //   - only the newest envelope (newest) says which key and mailbox they use.
+//     But a chat we started that still writes to the link takes their
+//     first mailbox from any envelope: that moves it nowhere back.
 //
 // Remembered IDs are keyed hashes (idTag), grouped by day: no IDs and no
 // exact times. They're kept in `meta`, a record per conversation and kind

@@ -2341,8 +2341,18 @@ export function createMessaging(deps: MessagingDeps) {
     // where we write to: one that comes late or again mustn't move us back.
     // A message dropped (below) came before what deleted or cleared it, so
     // it isn't newer than that one even when both are from the same second.
+    // A chat we started from before the link's intro mailbox was kept on it:
+    // nothing of theirs was taken in yet, so that's still where we write.
+    if (conv.role === 'sender' && conv.intro === undefined && conv.lastReceived === null) conv = { ...conv, intro: conv.sendTo };
     if (isNewer(message.at, tag, conv.newest) && !(dropped && message.at === conv.newest?.at)) {
       conv = { ...conv, peerKey: message.from, sendTo: message.reply ?? conv.sendTo, lastReceived: message.id, newest: { at: message.at, tag } };
+    } else if (message.reply && conv.role === 'sender' && conv.intro !== undefined && conv.sendTo === conv.intro) {
+      // Except their first mailbox, which moves us nowhere back: we still
+      // write to the link, as they gave none. Their first reply is dated
+      // when written and may go out after a receipt dated later, which has
+      // none (transmit); taken in after it, it's the one that names theirs.
+      // Left on the link, our messages would be lost once it's replaced.
+      conv = { ...conv, sendTo: message.reply };
     }
     // Anything of ours it names, they had by its time (their clock): what a
     // delete of the whole conversation from then on takes of ours (below).

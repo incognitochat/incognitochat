@@ -125,7 +125,9 @@ export interface ConversationRecord {
    * The newest envelope of theirs taken in: its `at` (their clock) and its
    * keyed hash (idTag). Only an envelope newer than this changes peerKey,
    * sendTo and lastReceived, so one that comes late or again can't move us
-   * back to an older key or mailbox. Of envelopes from the same second
+   * back to an older key or mailbox (but a sender still writing to the
+   * link's intro mailbox takes their first mailbox from any envelope:
+   * engine.ts, takeIn). Of envelopes from the same second
    * (times are whole seconds), the one taken in last counts as newer.
    * Missing in conversations from before it was kept, until something
    * comes.
