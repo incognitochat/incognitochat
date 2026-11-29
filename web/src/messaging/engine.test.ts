@@ -1271,6 +1271,87 @@ withAndWithoutWebLocks('seen receipts', () => {
     ]);
   });
 
+  it("a first reply that comes after a later receipt still moves them to the owner's mailbox", async () => {
+    const backend = await fakeBackend();
+    const owner = await person(backend, 'owner');
+    const sender = await person(backend, 'sender');
+    const { ref, bundle } = await linkOf(backend, owner);
+    const conv = await sender.messaging.startConversation(ref, bundle, 'one');
+    await owner.messaging.sync();
+    const local = await across(sender.db, conv, owner.db);
+
+    // The reply is dated when written; a receipt dated after it goes out
+    // first (as while a photo uploads), with no mailbox, and is taken in first.
+    await owner.messaging.send(local, 'hi', undefined, async () => {
+      await owner.messaging.markSeen(local);
+      await sender.messaging.sync();
+    });
+    const mine = (await getConversation(owner.db, local))!.myMailbox;
+    expect(mine).not.toBeNull();
+    expect((await getConversation(sender.db, conv))!.sendTo).toBe(bundle.mailbox);
+    const receipt = (await getConversation(sender.db, conv))!;
+
+    // The reply isn't the newest of theirs, so it changes neither the key
+    // nor what's newest; but it names the first mailbox of theirs.
+    await sender.messaging.sync();
+    expect((await listMessages(sender.db, conv)).map((m) => m.text)).toEqual(['one', 'hi']);
+    const after = (await getConversation(sender.db, conv))!;
+    expect(after.sendTo).toBe(mine);
+    expect(after).toMatchObject({ peerKey: receipt.peerKey, lastReceived: receipt.lastReceived, newest: receipt.newest });
+    expect(await movedOffLink(sender.db, after)).toBe(true);
+    await sender.messaging.send(conv, 'two');
+    expect(backend.sendAttempts.at(-1)!.mailbox).toBe(mine);
+    expect(await owner.messaging.sync()).toBe(1);
+  });
+
+  it('a chat from before the link mailbox was kept on it learns it with the first thing that comes', async () => {
+    const backend = await fakeBackend();
+    const owner = await person(backend, 'owner');
+    const sender = await person(backend, 'sender');
+    const { ref, bundle } = await linkOf(backend, owner);
+    const conv = await sender.messaging.startConversation(ref, bundle, 'one');
+    await owner.messaging.sync();
+    const local = await across(sender.db, conv, owner.db);
+    const { intro: _, ...old } = (await getConversation(sender.db, conv))!;
+    await putConversation(sender.db, old);
+
+    await owner.messaging.send(local, 'hi', undefined, async () => {
+      await owner.messaging.markSeen(local);
+      await sender.messaging.sync();
+    });
+    expect((await getConversation(sender.db, conv))!).toMatchObject({ intro: bundle.mailbox, sendTo: bundle.mailbox });
+    await sender.messaging.sync();
+    expect((await getConversation(sender.db, conv))!.sendTo).toBe((await getConversation(owner.db, local))!.myMailbox);
+  });
+
+  it("an older envelope moves nobody off a mailbox of the owner's", async () => {
+    const backend = await fakeBackend();
+    const owner = await person(backend, 'owner');
+    const sender = await person(backend, 'sender');
+    const { ref, bundle } = await linkOf(backend, owner);
+    const conv = await sender.messaging.startConversation(ref, bundle, 'one');
+    await owner.messaging.sync();
+    const local = await across(sender.db, conv, owner.db);
+    await owner.messaging.send(local, 'hi');
+    await sender.messaging.sync();
+    const first = (await getConversation(owner.db, local))!.myMailbox!;
+    expect((await getConversation(sender.db, conv))!.sendTo).toBe(first);
+
+    // The owner writes from another mailbox; that message is dated before a
+    // receipt that goes out, and is taken in, first.
+    await sender.messaging.send(conv, 'two');
+    await owner.messaging.sync();
+    const other = rand();
+    await owner.messaging.send(local, 'again', undefined, async () => {
+      await owner.messaging.markSeen(local);
+      await sender.messaging.sync();
+      await putConversation(owner.db, { ...(await getConversation(owner.db, local))!, myMailbox: other });
+    });
+    await sender.messaging.sync();
+    expect((await listMessages(sender.db, conv)).map((m) => m.text)).toEqual(['one', 'hi', 'two', 'again']);
+    expect((await getConversation(sender.db, conv))!.sendTo).toBe(first);
+  });
+
   it("take none of the owner's mailboxes: only a reply does", async () => {
     const backend = await fakeBackend();
     const owner = await person(backend, 'owner');

@@ -853,6 +853,10 @@ rest is the recipient's bookkeeping, per conversation and content-free:
 - *The newest envelope taken in* from them (its `at` and keyed hash), and
   *the newest of their messages taken in* (its `at` and ID), until it's
   named in a delete for both sides, or they delete it for both sides.
+  Only an envelope newer than the newest taken in changes the key written
+  for and the mailbox written to. One exception: a sender still writing to
+  the link's intro mailbox takes a reply mailbox from any envelope, since
+  that moves it back to nothing.
 
 The keyed hashes live apart from the conversation record (the chat list
 reads that), one item per conversation and kind, and only the kind that
@@ -970,7 +974,11 @@ other's latest conversation key. Seen receipts and deletes the owner sends
 before replying come from that key too but carry no mailbox: the sender
 writes for the owner's key from then on, still to the link's intro mailbox,
 until the owner replies. So a conversation the owner only reads or deletes
-takes none of the owner's mailboxes. Both sides rotate their own conversation key
+takes none of the owner's mailboxes. The first reply is dated when it's
+written and may go out after a receipt dated later (while a photo uploads,
+say): a sender still writing to the link's intro mailbox takes a reply
+mailbox from any envelope of the owner's, not only the newest (Replays and
+order), so that reply still moves it. Both sides rotate their own conversation key
 about weekly, each conversation on its own schedule.
 
 ## Key rotation
